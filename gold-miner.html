@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>黄金矿工</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #1a1206;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: "SF Pro Text", "PingFang SC", system-ui, sans-serif;
+      overflow: hidden;
+    }
+    .game-wrapper {
+      position: relative;
+    }
+    canvas {
+      display: block;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .hud {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .hud-item {
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(8px);
+      padding: 8px 16px;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .hud-item span { color: #fbbf24; }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(6px);
+      border-radius: 12px;
+      color: #fff;
+      text-align: center;
+      gap: 16px;
+      transition: opacity 0.3s;
+    }
+    .overlay.hidden { opacity: 0; pointer-events: none; }
+    .overlay h1 { font-size: 36px; color: #fbbf24; }
+    .overlay p { font-size: 16px; color: #d4d4d4; }
+    .overlay .score-display { font-size: 24px; color: #fbbf24; }
+    .btn {
+      padding: 12px 32px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .btn:hover { transform: scale(1.05); }
+    .btn:active { transform: scale(0.97); }
+    .instructions {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-wrapper">
+    <canvas id="game" width="800" height="560"></canvas>
+    <div class="hud">
+      <div class="hud-item">💰 得分: <span id="scoreDisplay">0</span></div>
+      <div class="hud-item">🎯 目标: <span id="targetDisplay">800</span></div>
+      <div class="hud-item">⏱️ 时间: <span id="timeDisplay">60</span></div>
+      <div class="hud-item">📊 关卡: <span id="levelDisplay">1</span></div>
+    </div>
+    <div class="overlay" id="startOverlay">
+      <h1>⛏️ 黄金矿工</h1>
+      <p>按下空格键或点击屏幕释放钩爪<br>抓取金块获得分数，达到目标即可过关</p>
+      <button class="btn" id="startBtn">开始游戏</button>
+      <div class="instructions">大金块 = 500分 | 小金块 = 250分 | 钻石 = 800分 | 石头 = 50分</div>
+    </div>
+    <div class="overlay hidden" id="levelOverlay">
+      <h1 id="levelTitle">过关!</h1>
+      <div class="score-display" id="levelScore"></div>
+      <button class="btn" id="nextBtn">下一关</button>
+    </div>
+    <div class="overlay hidden" id="gameoverOverlay">
+      <h1>游戏结束</h1>
+      <div class="score-display" id="finalScore"></div>
+      <button class="btn" id="restartBtn">重新开始</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+
+    const startOverlay = document.getElementById("startOverlay");
+    const levelOverlay = document.getElementById("levelOverlay");
+    const gameoverOverlay = document.getElementById("gameoverOverlay");
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const targetDisplay = document.getElementById("targetDisplay");
+    const timeDisplay = document.getElementById("timeDisplay");
+    const levelDisplay = document.getElementById("levelDisplay");
+
+    let state = "idle";
+    let score = 0;
+    let level = 1;
+    let target = 800;
+    let timeLeft = 60;
+    let lastTime = 0;
+    let timerAccum = 0;
+
+    const hook = {
+      x: W / 2,
+      y: 70,
+      angle: 0,
+      angleSpeed: 100,
+      angleDir: 1,
+      length: 40,
+      maxLength: 500,
+      speed: 0,
+      extending: false,
+      retracting: false,
+      grabbed: null,
+      retractSpeed: 4
+    };
+
+    let items = [];
+
+    function generateItems() {
+      items = [];
+      const count = 6 + level * 2;
+      for (let i = 0; i < count; i++) {
+        const type = randomType();
+        const size = type === "big_gold" ? 40 : type === "small_gold" ? 24 : type === "diamond" ? 20 : 32;
+        items.push({
+          x: 60 + Math.random() * (W - 120),
+          y: 160 + Math.random() * (H - 200),
+          size,
+          type,
+          value: type === "big_gold" ? 500 : type === "small_gold" ? 250 : type === "diamond" ? 800 : 50,
+          weight: type === "big_gold" ? 3 : type === "rock" ? 4 : type === "diamond" ? 1 : 2
+        });
+      }
+    }
+
+    function randomType() {
+      const r = Math.random();
+      if (r < 0.2) return "big_gold";
+      if (r < 0.5) return "small_gold";
+      if (r < 0.65) return "diamond";
+      return "rock";
+    }
+
+    function resetHook() {
+      hook.length = 40;
+      hook.speed = 0;
+      hook.extending = false;
+      hook.retracting = false;
+      hook.grabbed = null;
+    }
+
+    function startGame() {
+      score = 0;
+      level = 1;
+      target = 800;
+      timeLeft = 60;
+      resetHook();
+      generateItems();
+      updateHUD();
+      startOverlay.classList.add("hidden");
+      levelOverlay.classList.add("hidden");
+      gameoverOverlay.classList.add("hidden");
+      state = "playing";
+      lastTime = performance.now();
+    }
+
+    function nextLevel() {
+      level++;
+      target = 800 + (level - 1) * 400;
+      timeLeft = 60;
+      resetHook();
+      generateItems();
+      updateHUD();
+      levelOverlay.classList.add("hidden");
+      state = "playing";
+      lastTime = performance.now();
+    }
+
+    function updateHUD() {
+      scoreDisplay.textContent = score;
+      targetDisplay.textContent = target;
+      timeDisplay.textContent = Math.ceil(timeLeft);
+      levelDisplay.textContent = level;
+    }
+
+    function shootHook() {
+      if (state !== "playing") return;
+      if (hook.extending || hook.retracting) return;
+      hook.extending = true;
+      hook.speed = 6;
+    }
+
+    function update(dt) {
+      if (state !== "playing") return;
+
+      timerAccum += dt;
+      if (timerAccum >= 1) {
+        timerAccum -= 1;
+        timeLeft--;
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          endRound();
+          return;
+        }
+      }
+
+      if (!hook.extending && !hook.retracting) {
+        hook.angle += hook.angleSpeed * hook.angleDir * dt;
+        if (hook.angle > 80) { hook.angle = 80; hook.angleDir = -1; }
+        if (hook.angle < -80) { hook.angle = -80; hook.angleDir = 1; }
+      }
+
+      if (hook.extending) {
+        hook.length += hook.speed * 60 * dt;
+        if (hook.length >= hook.maxLength) {
+          hook.extending = false;
+          hook.retracting = true;
+        }
+
+        const tipX = hook.x + Math.sin(hook.angle * Math.PI / 180) * hook.length;
+        const tipY = hook.y + Math.cos(hook.angle * Math.PI / 180) * hook.length;
+
+        for (let i = items.length - 1; i >= 0; i--) {
+          const item = items[i];
+          const dist = Math.hypot(tipX - item.x, tipY - item.y);
+          if (dist < item.size * 0.6) {
+            hook.grabbed = item;
+            hook.extending = false;
+            hook.retracting = true;
+            hook.retractSpeed = Math.max(1.5, 4 - item.weight * 0.6);
+            items.splice(i, 1);
+            break;
+          }
+        }
+      }
+
+      if (hook.retracting) {
+        hook.length -= hook.retractSpeed * 60 * dt;
+        if (hook.length <= 40) {
+          hook.length = 40;
+          hook.retracting = false;
+          if (hook.grabbed) {
+            score += hook.grabbed.value;
+            hook.grabbed = null;
+            updateHUD();
+          }
+          hook.retractSpeed = 4;
+        }
+      }
+
+      updateHUD();
+    }
+
+    function endRound() {
+      state = "idle";
+      if (score >= target) {
+        document.getElementById("levelTitle").textContent = `第 ${level} 关通过!`;
+        document.getElementById("levelScore").textContent = `得分: ${score} / 目标: ${target}`;
+        levelOverlay.classList.remove("hidden");
+      } else {
+        document.getElementById("finalScore").textContent = `最终得分: ${score} (第 ${level} 关)`;
+        gameoverOverlay.classList.remove("hidden");
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, 120);
+      skyGrad.addColorStop(0, "#87ceeb");
+      skyGrad.addColorStop(1, "#b8860b");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, 120);
+
+      const groundGrad = ctx.createLinearGradient(0, 120, 0, H);
+      groundGrad.addColorStop(0, "#8B6914");
+      groundGrad.addColorStop(0.3, "#6b4e0a");
+      groundGrad.addColorStop(1, "#3d2b06");
+      ctx.fillStyle = groundGrad;
+      ctx.fillRect(0, 120, W, H - 120);
+
+      ctx.fillStyle = "#654321";
+      ctx.fillRect(W / 2 - 30, 40, 60, 40);
+      ctx.fillStyle = "#8B4513";
+      ctx.beginPath();
+      ctx.arc(W / 2, 42, 20, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (const item of items) {
+        drawItem(item);
+      }
+
+      const rad = hook.angle * Math.PI / 180;
+      const tipX = hook.x + Math.sin(rad) * hook.length;
+      const tipY = hook.y + Math.cos(rad) * hook.length;
+
+      ctx.strokeStyle = "#4a4a4a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(hook.x, hook.y);
+      ctx.lineTo(tipX, tipY);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(tipX, tipY);
+      const ropeAngle = Math.atan2(hook.x - tipX, tipY - hook.y);
+      ctx.rotate(ropeAngle);
+      ctx.fillStyle = "#888";
+      ctx.beginPath();
+      ctx.moveTo(0, 12);
+      ctx.lineTo(-9, -2);
+      ctx.lineTo(-3, -2);
+      ctx.lineTo(-3, -8);
+      ctx.lineTo(3, -8);
+      ctx.lineTo(3, -2);
+      ctx.lineTo(9, -2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#555";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+
+      if (hook.grabbed) {
+        ctx.save();
+        ctx.translate(tipX, tipY + 12);
+        drawItemAt(hook.grabbed, 0, 0);
+        ctx.restore();
+      }
+    }
+
+    function drawItem(item) {
+      drawItemAt(item, item.x, item.y);
+    }
+
+    function drawItemAt(item, x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      if (item.type === "big_gold") {
+        ctx.fillStyle = "#ffd700";
+        ctx.shadowColor = "rgba(255, 215, 0, 0.4)";
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        const s = item.size / 2;
+        ctx.moveTo(0, -s);
+        ctx.lineTo(s * 0.8, -s * 0.4);
+        ctx.lineTo(s, s * 0.3);
+        ctx.lineTo(s * 0.3, s);
+        ctx.lineTo(-s * 0.3, s);
+        ctx.lineTo(-s, s * 0.3);
+        ctx.lineTo(-s * 0.8, -s * 0.4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#b8860b";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("$", 0, 5);
+      } else if (item.type === "small_gold") {
+        ctx.fillStyle = "#ffcc00";
+        ctx.shadowColor = "rgba(255, 204, 0, 0.3)";
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(0, 0, item.size / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#996600";
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("$", 0, 4);
+      } else if (item.type === "diamond") {
+        ctx.fillStyle = "#00e5ff";
+        ctx.shadowColor = "rgba(0, 229, 255, 0.5)";
+        ctx.shadowBlur = 14;
+        const s = item.size / 2;
+        ctx.beginPath();
+        ctx.moveTo(0, -s);
+        ctx.lineTo(s, 0);
+        ctx.lineTo(0, s);
+        ctx.lineTo(-s, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(255,255,255,0.6)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.4, -s * 0.2);
+        ctx.lineTo(0, -s * 0.6);
+        ctx.lineTo(s * 0.4, -s * 0.2);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "#7a7a7a";
+        const s = item.size / 2;
+        ctx.beginPath();
+        ctx.moveTo(-s, s * 0.5);
+        ctx.lineTo(-s * 0.6, -s);
+        ctx.lineTo(s * 0.5, -s * 0.8);
+        ctx.lineTo(s, s * 0.2);
+        ctx.lineTo(s * 0.3, s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#5a5a5a";
+        ctx.beginPath();
+        ctx.arc(s * 0.2, -s * 0.2, s * 0.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function gameLoop(timestamp) {
+      const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+      lastTime = timestamp;
+
+      update(dt);
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    document.getElementById("startBtn").addEventListener("click", startGame);
+    document.getElementById("nextBtn").addEventListener("click", nextLevel);
+    document.getElementById("restartBtn").addEventListener("click", startGame);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.key === " ") {
+        e.preventDefault();
+        if (state === "idle" && !startOverlay.classList.contains("hidden")) {
+          startGame();
+        } else {
+          shootHook();
+        }
+      }
+    });
+
+    canvas.addEventListener("click", () => {
+      shootHook();
+    });
+
+    draw();
+    requestAnimationFrame((t) => { lastTime = t; gameLoop(t); });
+  </script>
+</body>
+</html>

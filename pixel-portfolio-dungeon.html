@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixel Dev Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #1a1a2e;
+      --panel: #0f0f23;
+      --panel-border: #c8a415;
+      --panel-border-dim: #6b5a0e;
+      --text: #e8e8e8;
+      --muted: #8888aa;
+      --gold: #ffd700;
+      --hp: #e74c3c;
+      --mp: #3498db;
+      --exp: #2ecc71;
+      --accent: #9b59b6;
+      --neon-pink: #ff2eaa;
+      --neon-blue: #00d4ff;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Press Start 2P", monospace;
+      font-size: 10px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      image-rendering: pixelated;
+    }
+
+    .pixel-border {
+      border: 3px solid var(--panel-border);
+      box-shadow:
+        inset 0 0 0 2px var(--panel),
+        inset 0 0 0 4px var(--panel-border-dim),
+        0 0 12px rgba(200, 164, 21, 0.15);
+    }
+
+    /* NAV */
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--panel);
+      border-bottom: 3px solid var(--panel-border);
+    }
+
+    .nav-item {
+      padding: 8px 14px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 9px;
+      transition: color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-item:hover, .nav-item.active { color: var(--gold); }
+    .nav-item .icon { font-size: 12px; }
+    .nav-spacer { flex: 1; }
+
+    .hearts {
+      display: flex;
+      gap: 4px;
+      font-size: 12px;
+    }
+
+    /* MAIN LAYOUT */
+    .main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 16px;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 16px;
+    }
+
+    /* LEFT PANEL */
+    .left-panel {
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .card {
+      background: var(--panel);
+      padding: 14px;
+      border-radius: 2px;
+    }
+
+    .card-title {
+      font-size: 9px;
+      color: var(--gold);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-title::before { content: "> "; color: var(--panel-border); }
+
+    .player-header {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .avatar {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, #2c1654, #1a0a3e);
+      border: 2px solid var(--panel-border);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+    }
+
+    .player-meta h2 {
+      font-size: 12px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .level-badge {
+      display: inline-block;
+      background: var(--gold);
+      color: #000;
+      padding: 2px 6px;
+      font-size: 8px;
+      margin-left: 6px;
+    }
+
+    .player-class {
+      font-size: 8px;
+      color: var(--muted);
+    }
+
+    .stat-bars {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: 20px 1fr 50px;
+      align-items: center;
+      gap: 6px;
+      font-size: 8px;
+    }
+
+    .stat-icon { font-size: 10px; }
+    .bar-bg {
+      height: 10px;
+      background: #222;
+      border: 1px solid #444;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      transition: width 0.5s;
+    }
+
+    .bar-hp { background: var(--hp); }
+    .bar-mp { background: var(--mp); }
+    .bar-exp { background: var(--exp); }
+
+    .bio {
+      font-size: 9px;
+      color: var(--muted);
+      line-height: 1.8;
+      padding: 10px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .equip-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .equip-slot {
+      aspect-ratio: 1;
+      background: rgba(255,255,255,0.03);
+      border: 2px solid var(--panel-border-dim);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      position: relative;
+    }
+
+    .equip-slot .bonus {
+      position: absolute;
+      bottom: 1px;
+      right: 2px;
+      font-size: 7px;
+      color: var(--exp);
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .skill-icon {
+      aspect-ratio: 1;
+      background: rgba(100, 100, 200, 0.1);
+      border: 2px solid var(--panel-border-dim);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+
+    .skill-label {
+      font-size: 7px;
+      text-align: center;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 8px;
+    }
+
+    .status-item .icon { font-size: 12px; }
+    .status-item .val { color: var(--gold); margin-left: auto; }
+
+    .quest-text {
+      font-size: 8px;
+      color: var(--neon-blue);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* RIGHT PANEL */
+    .right-panel {
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .welcome-bar {
+      background: var(--panel);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .welcome-bar .npc { font-size: 36px; }
+    .welcome-bar h3 { font-size: 11px; margin-bottom: 4px; }
+    .welcome-bar p { font-size: 8px; color: var(--muted); }
+
+    .projects-section {
+      background: var(--panel);
+      padding: 16px;
+    }
+
+    .projects-title {
+      font-size: 9px;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .projects-title::before { content: "> "; }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .project-card {
+      background: rgba(255,255,255,0.02);
+      border: 2px solid var(--panel-border-dim);
+      padding: 12px;
+      transition: border-color 0.2s, transform 0.2s;
+      cursor: pointer;
+    }
+
+    .project-card:hover {
+      border-color: var(--panel-border);
+      transform: translateY(-2px);
+    }
+
+    .project-card .featured {
+      display: inline-block;
+      background: var(--neon-pink);
+      color: #fff;
+      padding: 2px 6px;
+      font-size: 7px;
+      margin-bottom: 8px;
+    }
+
+    .project-card h4 {
+      font-size: 9px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .project-thumb {
+      width: 100%;
+      height: 60px;
+      background: linear-gradient(135deg, rgba(100,50,200,0.2), rgba(0,100,200,0.2));
+      border: 1px solid rgba(255,255,255,0.05);
+      margin-bottom: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+    }
+
+    .project-card p {
+      font-size: 8px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      line-height: 1.6;
+    }
+
+    .tech-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .tech-tag {
+      font-size: 7px;
+      padding: 2px 5px;
+      background: rgba(100, 200, 255, 0.08);
+      border: 1px solid rgba(100, 200, 255, 0.2);
+      color: var(--neon-blue);
+    }
+
+    .view-all {
+      display: block;
+      margin-top: 16px;
+      padding: 10px;
+      text-align: center;
+      font-size: 9px;
+      color: var(--gold);
+      border: 2px solid var(--panel-border-dim);
+      text-decoration: none;
+      transition: border-color 0.2s;
+    }
+
+    .view-all:hover { border-color: var(--panel-border); }
+
+    /* NEON SIGN */
+    .neon-sign {
+      position: fixed;
+      top: 120px;
+      right: 20px;
+      writing-mode: vertical-rl;
+      font-size: 10px;
+      color: var(--neon-pink);
+      text-shadow: 0 0 8px var(--neon-pink);
+      letter-spacing: 4px;
+      animation: neonFlicker 3s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    @keyframes neonFlicker {
+      0%, 100% { opacity: 1; }
+      92% { opacity: 1; }
+      93% { opacity: 0.3; }
+      94% { opacity: 1; }
+      96% { opacity: 0.5; }
+      97% { opacity: 1; }
+    }
+
+    /* FOOTER / GAME SECTION */
+    .game-section {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 16px;
+    }
+
+    .game-header {
+      background: var(--panel);
+      padding: 14px 20px;
+      border-bottom: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .game-header h2 {
+      font-size: 11px;
+      color: var(--gold);
+    }
+
+    .game-header .controls-hint {
+      font-size: 8px;
+      color: var(--muted);
+    }
+
+    .game-container {
+      position: relative;
+      background: #000;
+    }
+
+    #dungeon {
+      display: block;
+      width: 100%;
+      height: 480px;
+      background: #111;
+    }
+
+    .game-hud {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .game-hud-item {
+      background: rgba(0,0,0,0.7);
+      padding: 4px 10px;
+      font-size: 8px;
+      border: 1px solid var(--panel-border-dim);
+    }
+
+    .game-hud-item span { color: var(--gold); }
+
+    .game-over-screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.8);
+      gap: 12px;
+      z-index: 10;
+    }
+
+    .game-over-screen.hidden { display: none; }
+    .game-over-screen h2 { font-size: 16px; color: var(--gold); }
+    .game-over-screen p { font-size: 9px; color: var(--muted); }
+
+    .game-btn {
+      padding: 10px 24px;
+      background: var(--panel-border);
+      color: #000;
+      border: none;
+      font-family: "Press Start 2P", monospace;
+      font-size: 9px;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .game-btn:hover { transform: scale(1.05); }
+    .game-btn:active { transform: scale(0.95); }
+
+    .site-footer {
+      max-width: 1100px;
+      margin: 20px auto;
+      padding: 16px;
+      text-align: center;
+      font-size: 8px;
+      color: var(--muted);
+      border-top: 2px solid var(--panel-border-dim);
+    }
+
+    @media (max-width: 768px) {
+      .main { grid-template-columns: 1fr; }
+      .neon-sign { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav pixel-border">
+    <a class="nav-item active" href="#"><span class="icon">🏠</span> HOME</a>
+    <a class="nav-item" href="#"><span class="icon">👤</span> ABOUT</a>
+    <a class="nav-item" href="#"><span class="icon">⚔️</span> PROJECTS</a>
+    <a class="nav-item" href="#"><span class="icon">🛡️</span> SKILLS</a>
+    <a class="nav-item" href="#"><span class="icon">📜</span> BLOG</a>
+    <a class="nav-item" href="#"><span class="icon">✉️</span> CONTACT</a>
+    <span class="nav-spacer"></span>
+    <div class="hearts">❤️❤️❤️❤️🖤</div>
+  </nav>
+
+  <div class="neon-sign">DREAM·BUILD·REPEAT</div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- LEFT -->
+    <aside class="left-panel">
+      <div class="card pixel-border">
+        <div class="card-title">PLAYER INFO</div>
+        <div class="player-header">
+          <div class="avatar">🧙</div>
+          <div class="player-meta">
+            <h2>Dev Knight<span class="level-badge">Lv.28</span></h2>
+            <div class="player-class">Full Stack Developer<br>& Creative Coder</div>
+          </div>
+        </div>
+        <div class="stat-bars">
+          <div class="stat-row">
+            <span class="stat-icon">❤️</span>
+            <div class="bar-bg"><div class="bar-fill bar-hp" style="width:96%"></div></div>
+            <span>96/100</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-icon">💧</span>
+            <div class="bar-bg"><div class="bar-fill bar-mp" style="width:80%"></div></div>
+            <span>80/100</span>
+          </div>
+          <div class="stat-row">
+            <span class="stat-icon">⚡</span>
+            <div class="bar-bg"><div class="bar-fill bar-exp" style="width:46%"></div></div>
+            <span>1320/2800</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bio">
+        热爱创造有趣的东西，代码是我的武器，像素世界是我的灵感来源。探索、构建、成长。
+      </div>
+
+      <div class="card pixel-border">
+        <div class="card-title">EQUIPMENT</div>
+        <div class="equip-grid">
+          <div class="equip-slot">⚔️<span class="bonus">+6</span></div>
+          <div class="equip-slot">🛡️<span class="bonus">+4</span></div>
+          <div class="equip-slot">👢<span class="bonus">+3</span></div>
+          <div class="equip-slot">🧪<span class="bonus">+2</span></div>
+          <div class="equip-slot">💍<span class="bonus">+4</span></div>
+          <div class="equip-slot">📿<span class="bonus">+3</span></div>
+        </div>
+      </div>
+
+      <div class="card pixel-border">
+        <div class="card-title">SKILLS</div>
+        <div class="skills-grid">
+          <div><div class="skill-icon">🌐</div><div class="skill-label">HTML</div></div>
+          <div><div class="skill-icon">🎨</div><div class="skill-label">CSS</div></div>
+          <div><div class="skill-icon">⚡</div><div class="skill-label">JS</div></div>
+          <div><div class="skill-icon">⚛️</div><div class="skill-label">React</div></div>
+          <div><div class="skill-icon">🗄️</div><div class="skill-label">Node</div></div>
+          <div><div class="skill-icon">🎮</div><div class="skill-label">Game</div></div>
+        </div>
+      </div>
+
+      <div class="card pixel-border">
+        <div class="status-grid">
+          <div>
+            <div class="card-title">STATUS</div>
+            <div class="status-item"><span class="icon">⭐</span> GITHUB <span class="val">320</span></div>
+            <div class="status-item"><span class="icon">📁</span> PROJECTS <span class="val">18</span></div>
+            <div class="status-item"><span class="icon">☕</span> COFFEE <span class="val">999+</span></div>
+          </div>
+          <div>
+            <div class="card-title">CURRENT QUEST</div>
+            <div class="quest-text">🎯 Build something awesome!</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT -->
+    <main class="right-panel">
+      <div class="welcome-bar pixel-border">
+        <div class="npc">🧙‍♂️</div>
+        <div>
+          <h3>Welcome to my digital kingdom!</h3>
+          <p>Choose your path and let's build something legendary.</p>
+        </div>
+      </div>
+
+      <div class="projects-section pixel-border">
+        <div class="projects-title">QUEST LOG / PROJECTS</div>
+        <div class="projects-grid">
+          <div class="project-card">
+            <span class="featured">FEATURED</span>
+            <h4>PIXEL PORTFOLIO</h4>
+            <div class="project-thumb">🏰</div>
+            <p>基于像素风格的个人网站，灵感来自经典RPG游戏。</p>
+            <div class="tech-tags">
+              <span class="tech-tag">React</span>
+              <span class="tech-tag">TypeScript</span>
+              <span class="tech-tag">Vite</span>
+            </div>
+          </div>
+          <div class="project-card">
+            <h4>CODE COMBAT</h4>
+            <div class="project-thumb">⚔️</div>
+            <p>一个编程闯关游戏，让学习编程像冒险一样有趣。</p>
+            <div class="tech-tags">
+              <span class="tech-tag">Vue</span>
+              <span class="tech-tag">Express</span>
+              <span class="tech-tag">MongoDB</span>
+            </div>
+          </div>
+          <div class="project-card">
+            <h4>WEATHER WIZARD</h4>
+            <div class="project-thumb">🌤️</div>
+            <p>像素风天气应用，支持全球城市查询。</p>
+            <div class="tech-tags">
+              <span class="tech-tag">API</span>
+              <span class="tech-tag">Canvas</span>
+              <span class="tech-tag">JavaScript</span>
+            </div>
+          </div>
+          <div class="project-card">
+            <h4>MUSIC PLAYER</h4>
+            <div class="project-thumb">🎵</div>
+            <p>复古像素风音乐播放器，支持播放列表与可视化。</p>
+            <div class="tech-tags">
+              <span class="tech-tag">React</span>
+              <span class="tech-tag">Howler.js</span>
+              <span class="tech-tag">SCSS</span>
+            </div>
+          </div>
+          <div class="project-card">
+            <h4>DAILY NOTE</h4>
+            <div class="project-thumb">📝</div>
+            <p>极简像素日记应用，记录每一天的冒险。</p>
+            <div class="tech-tags">
+              <span class="tech-tag">Next.js</span>
+              <span class="tech-tag">Tailwind</span>
+              <span class="tech-tag">SQLite</span>
+            </div>
+          </div>
+          <div class="project-card">
+            <h4>PIXEL CMS</h4>
+            <div class="project-thumb">🗃️</div>
+            <p>轻量级内容管理系统，让创作与管理更简单。</p>
+            <div class="tech-tags">
+              <span class="tech-tag">Node.js</span>
+              <span class="tech-tag">Koa</span>
+              <span class="tech-tag">MySQL</span>
+            </div>
+          </div>
+        </div>
+        <a class="view-all" href="#">VIEW ALL QUESTS →</a>
+      </div>
+    </main>
+  </div>
+
+  <!-- DUNGEON GAME -->
+  <section class="game-section">
+    <div class="game-header pixel-border">
+      <h2>⚔️ DUNGEON CRAWLER</h2>
+      <span class="controls-hint">WASD 移动 | 鼠标点击射击 | 消灭所有怪物过关</span>
+    </div>
+    <div class="game-container pixel-border">
+      <canvas id="dungeon"></canvas>
+      <div class="game-hud">
+        <div class="game-hud-item">❤️ HP: <span id="ghp">5</span></div>
+        <div class="game-hud-item">⚔️ KILLS: <span id="gkills">0</span></div>
+        <div class="game-hud-item">🏠 ROOM: <span id="groom">1</span></div>
+      </div>
+      <div class="game-over-screen hidden" id="gameOverScreen">
+        <h2 id="gameOverTitle">GAME OVER</h2>
+        <p id="gameOverMsg">你倒下了...</p>
+        <button class="game-btn" id="gameRetryBtn">RETRY</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    © 2024 Dev Knight. All rights reserved. | 🎮 Local demo — nothing leaves your machine.
+  </footer>
+
+  <script>
+    // ========== DUNGEON GAME ==========
+    const canvas = document.getElementById("dungeon");
+    const ctx = canvas.getContext("2d");
+    const gameOverScreen = document.getElementById("gameOverScreen");
+
+    function resizeCanvas() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    const TILE = 32;
+    let gState = "playing";
+    let room = 1;
+    let kills = 0;
+
+    const player = {
+      x: 0, y: 0,
+      w: 20, h: 20,
+      speed: 3.5,
+      hp: 5, maxHp: 5,
+      shootCooldown: 0,
+      invincible: 0
+    };
+
+    let bullets = [];
+    let enemies = [];
+    let particles = [];
+    let keys = {};
+    let mouse = { x: 0, y: 0 };
+    let walls = [];
+
+    function generateRoom() {
+      const W = canvas.width;
+      const H = canvas.height;
+      walls = [];
+      enemies = [];
+      bullets = [];
+      particles = [];
+
+      player.x = W / 2;
+      player.y = H / 2;
+
+      const wallThickness = 16;
+      walls.push({ x: 0, y: 0, w: W, h: wallThickness });
+      walls.push({ x: 0, y: H - wallThickness, w: W, h: wallThickness });
+      walls.push({ x: 0, y: 0, w: wallThickness, h: H });
+      walls.push({ x: W - wallThickness, y: 0, w: wallThickness, h: H });
+
+      const obstacleCount = 3 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < obstacleCount; i++) {
+        const ox = 80 + Math.random() * (W - 160);
+        const oy = 80 + Math.random() * (H - 160);
+        if (Math.hypot(ox - player.x, oy - player.y) > 80) {
+          walls.push({ x: ox, y: oy, w: 40 + Math.random() * 30, h: 40 + Math.random() * 30 });
+        }
+      }
+
+      const enemyCount = 3 + room * 2;
+      for (let i = 0; i < enemyCount; i++) {
+        let ex, ey;
+        do {
+          ex = 60 + Math.random() * (W - 120);
+          ey = 60 + Math.random() * (H - 120);
+        } while (Math.hypot(ex - player.x, ey - player.y) < 120);
+
+        const type = Math.random() < 0.3 ? "shooter" : "chaser";
+        enemies.push({
+          x: ex, y: ey, w: 18, h: 18,
+          type,
+          hp: type === "shooter" ? 2 : 3,
+          speed: type === "shooter" ? 1 : 1.8 + room * 0.15,
+          shootTimer: Math.random() * 120,
+          color: type === "shooter" ? "#ff6b6b" : "#51cf66"
+        });
+      }
+    }
+
+    function shoot(fromX, fromY, toX, toY, isEnemy) {
+      const angle = Math.atan2(toY - fromY, toX - fromX);
+      const speed = isEnemy ? 3 : 7;
+      bullets.push({
+        x: fromX, y: fromY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        isEnemy,
+        life: 120
+      });
+    }
+
+    function spawnParticles(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1 + Math.random() * 3;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 20 + Math.random() * 20,
+          color,
+          size: 2 + Math.random() * 3
+        });
+      }
+    }
+
+    function rectCollide(a, b) {
+      return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function pointInRect(px, py, r) {
+      return px > r.x && px < r.x + r.w && py > r.y && py < r.y + r.h;
+    }
+
+    function update() {
+      if (gState !== "playing") return;
+
+      let dx = 0, dy = 0;
+      if (keys["w"] || keys["arrowup"]) dy -= 1;
+      if (keys["s"] || keys["arrowdown"]) dy += 1;
+      if (keys["a"] || keys["arrowleft"]) dx -= 1;
+      if (keys["d"] || keys["arrowright"]) dx += 1;
+
+      if (dx || dy) {
+        const len = Math.hypot(dx, dy);
+        dx = dx / len * player.speed;
+        dy = dy / len * player.speed;
+
+        const nx = player.x + dx;
+        const ny = player.y + dy;
+        const pRect = { x: nx - player.w/2, y: ny - player.h/2, w: player.w, h: player.h };
+
+        let blocked = false;
+        for (const wall of walls) {
+          if (rectCollide(pRect, wall)) { blocked = true; break; }
+        }
+        if (!blocked) {
+          player.x = nx;
+          player.y = ny;
+        }
+      }
+
+      if (player.shootCooldown > 0) player.shootCooldown--;
+      if (player.invincible > 0) player.invincible--;
+
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        if (e.type === "chaser") {
+          const angle = Math.atan2(player.y - e.y, player.x - e.x);
+          e.x += Math.cos(angle) * e.speed;
+          e.y += Math.sin(angle) * e.speed;
+
+          if (Math.hypot(player.x - e.x, player.y - e.y) < 18 && player.invincible <= 0) {
+            player.hp--;
+            player.invincible = 60;
+            spawnParticles(player.x, player.y, "#ff0000", 8);
+            if (player.hp <= 0) { endGame(false); return; }
+          }
+        } else {
+          e.shootTimer--;
+          if (e.shootTimer <= 0) {
+            shoot(e.x, e.y, player.x, player.y, true);
+            e.shootTimer = 80 + Math.random() * 60;
+          }
+          const angle = Math.atan2(player.y - e.y, player.x - e.x);
+          e.x += Math.cos(angle) * e.speed * 0.3;
+          e.y += Math.sin(angle) * e.speed * 0.3;
+        }
+      }
+
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.life--;
+
+        let hit = false;
+        for (const wall of walls) {
+          if (pointInRect(b.x, b.y, wall)) { hit = true; break; }
+        }
+
+        if (!b.isEnemy) {
+          for (let j = enemies.length - 1; j >= 0; j--) {
+            const e = enemies[j];
+            if (Math.hypot(b.x - e.x, b.y - e.y) < 14) {
+              e.hp--;
+              hit = true;
+              spawnParticles(e.x, e.y, e.color, 5);
+              if (e.hp <= 0) {
+                spawnParticles(e.x, e.y, e.color, 12);
+                enemies.splice(j, 1);
+                kills++;
+              }
+              break;
+            }
+          }
+        } else {
+          if (Math.hypot(b.x - player.x, b.y - player.y) < 12 && player.invincible <= 0) {
+            player.hp--;
+            player.invincible = 60;
+            hit = true;
+            spawnParticles(player.x, player.y, "#ff0000", 8);
+            if (player.hp <= 0) { endGame(false); return; }
+          }
+        }
+
+        if (hit || b.life <= 0) {
+          bullets.splice(i, 1);
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.92;
+        p.vy *= 0.92;
+        p.life--;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      if (enemies.length === 0) {
+        room++;
+        generateRoom();
+      }
+
+      updateGameHUD();
+    }
+
+    function draw() {
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.fillStyle = "#1a1a2e";
+      ctx.fillRect(0, 0, W, H);
+
+      // floor pattern
+      ctx.fillStyle = "rgba(255,255,255,0.015)";
+      for (let x = 0; x < W; x += TILE) {
+        for (let y = 0; y < H; y += TILE) {
+          if ((Math.floor(x / TILE) + Math.floor(y / TILE)) % 2 === 0) {
+            ctx.fillRect(x, y, TILE, TILE);
+          }
+        }
+      }
+
+      // walls
+      for (const wall of walls) {
+        ctx.fillStyle = "#3d3d5c";
+        ctx.fillRect(wall.x, wall.y, wall.w, wall.h);
+        ctx.strokeStyle = "#5a5a8a";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(wall.x, wall.y, wall.w, wall.h);
+      }
+
+      // particles
+      for (const p of particles) {
+        ctx.globalAlpha = p.life / 40;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x - p.size/2, p.y - p.size/2, p.size, p.size);
+      }
+      ctx.globalAlpha = 1;
+
+      // bullets
+      for (const b of bullets) {
+        ctx.fillStyle = b.isEnemy ? "#ff6b6b" : "#ffd700";
+        ctx.shadowColor = b.isEnemy ? "#ff0000" : "#ffaa00";
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+
+      // enemies
+      for (const e of enemies) {
+        ctx.fillStyle = e.color;
+        ctx.fillRect(e.x - e.w/2, e.y - e.h/2, e.w, e.h);
+        ctx.fillStyle = "#fff";
+        const eyeOff = e.type === "shooter" ? 3 : 4;
+        ctx.fillRect(e.x - eyeOff, e.y - 3, 3, 3);
+        ctx.fillRect(e.x + eyeOff - 2, e.y - 3, 3, 3);
+      }
+
+      // player
+      if (player.invincible % 8 < 4 || player.invincible <= 0) {
+        ctx.fillStyle = "#7c6cff";
+        ctx.fillRect(player.x - player.w/2, player.y - player.h/2, player.w, player.h);
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(player.x - 4, player.y - 4, 3, 3);
+        ctx.fillRect(player.x + 2, player.y - 4, 3, 3);
+        ctx.fillStyle = "#ffd700";
+        ctx.fillRect(player.x - player.w/2 - 2, player.y - player.h/2 - 4, player.w + 4, 4);
+      }
+    }
+
+    function endGame(won) {
+      gState = "over";
+      const title = document.getElementById("gameOverTitle");
+      const msg = document.getElementById("gameOverMsg");
+      if (won) {
+        title.textContent = "VICTORY!";
+        msg.textContent = `你打败了所有怪物! 击杀: ${kills}`;
+      } else {
+        title.textContent = "GAME OVER";
+        msg.textContent = `你在第 ${room} 层倒下了... 击杀: ${kills}`;
+      }
+      gameOverScreen.classList.remove("hidden");
+    }
+
+    function startDungeon() {
+      gState = "playing";
+      room = 1;
+      kills = 0;
+      player.hp = 5;
+      player.invincible = 0;
+      player.shootCooldown = 0;
+      gameOverScreen.classList.add("hidden");
+      resizeCanvas();
+      generateRoom();
+      updateGameHUD();
+    }
+
+    function updateGameHUD() {
+      document.getElementById("ghp").textContent = player.hp;
+      document.getElementById("gkills").textContent = kills;
+      document.getElementById("groom").textContent = room;
+    }
+
+    function gameLoop() {
+      update();
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    document.addEventListener("keydown", (e) => { keys[e.key.toLowerCase()] = true; });
+    document.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+
+    canvas.addEventListener("mousemove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = (e.clientX - rect.left) * (canvas.width / rect.width);
+      mouse.y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    });
+
+    canvas.addEventListener("click", (e) => {
+      if (gState !== "playing") return;
+      if (player.shootCooldown > 0) return;
+      const rect = canvas.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+      shoot(player.x, player.y, mx, my, false);
+      player.shootCooldown = 12;
+    });
+
+    document.getElementById("gameRetryBtn").addEventListener("click", startDungeon);
+
+    startDungeon();
+    gameLoop();
+  </script>
+</body>
+</html>

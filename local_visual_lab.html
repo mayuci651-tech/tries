@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Visual Lab</title>
+  <style>
+    :root {
+      --bg: #09090f;
+      --panel: rgba(17, 18, 31, 0.84);
+      --panel-strong: rgba(26, 28, 45, 0.92);
+      --line: rgba(143, 158, 255, 0.18);
+      --text: #f5f7ff;
+      --muted: #9aa3c7;
+      --brand: #7c6cff;
+      --brand-2: #38bdf8;
+      --brand-3: #2dd4bf;
+      --danger: #fb7185;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      --radius: 22px;
+      --radius-sm: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at top, rgba(124, 108, 255, 0.18), transparent 28%),
+        radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.16), transparent 24%),
+        linear-gradient(180deg, #0a0b12 0%, #080910 100%);
+      color: var(--text);
+      font-family: Inter, "SF Pro Text", "PingFang SC", system-ui, sans-serif;
+    }
+
+    body {
+      padding: 28px;
+    }
+
+    .shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      gap: 22px;
+    }
+
+    .hero,
+    .panel,
+    .dashboard,
+    .flow-panel {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      min-height: 420px;
+      padding: 34px;
+      display: grid;
+      align-items: end;
+    }
+
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .eyebrow {
+      color: var(--brand-3);
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(40px, 7vw, 82px);
+      line-height: 0.96;
+      letter-spacing: -0.05em;
+    }
+
+    .hero-copy p,
+    .subcopy {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .stat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .pill {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .grid-two {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 22px;
+    }
+
+    .panel {
+      padding: 26px;
+      display: grid;
+      gap: 22px;
+      min-height: 420px;
+    }
+
+    .section-head {
+      display: grid;
+      gap: 10px;
+    }
+
+    .section-head h2 {
+      font-size: 28px;
+      letter-spacing: -0.04em;
+    }
+
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .control {
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .control label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--brand);
+    }
+
+    .toggle-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-btn {
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 999px;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .toggle-btn.active,
+    .toggle-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(124, 108, 255, 0.5);
+      background: rgba(124, 108, 255, 0.14);
+    }
+
+    .preview-card {
+      min-height: 182px;
+      padding: 20px;
+      border-radius: 20px;
+      border: 1px solid rgba(124, 108, 255, 0.22);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(124, 108, 255, 0.28), transparent 30%),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+      display: grid;
+      align-content: space-between;
+      transform-style: preserve-3d;
+      transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+      box-shadow: 0 20px 38px rgba(0, 0, 0, 0.35);
+    }
+
+    .preview-card.glow {
+      box-shadow: 0 0 0 1px rgba(124, 108, 255, 0.18), 0 0 40px rgba(124, 108, 255, 0.28);
+    }
+
+    .preview-card.pulse {
+      animation: pulseCard 1.8s ease-in-out infinite;
+    }
+
+    .preview-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .chip {
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .preview-metric {
+      font-size: clamp(32px, 4vw, 48px);
+      letter-spacing: -0.05em;
+    }
+
+    .mini-bars {
+      display: grid;
+      gap: 10px;
+    }
+
+    .mini-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .mini-bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--brand), var(--brand-2));
+      transform-origin: left center;
+      transition: transform 220ms ease;
+    }
+
+    .dashboard {
+      padding: 26px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .metric-card {
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      display: grid;
+      gap: 10px;
+    }
+
+    .metric-card .label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .metric-card .value {
+      font-size: clamp(32px, 4vw, 46px);
+      line-height: 1;
+      letter-spacing: -0.05em;
+    }
+
+    .metric-card .delta {
+      font-size: 13px;
+      color: var(--brand-3);
+    }
+
+    .chart-card {
+      padding: 20px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      display: grid;
+      gap: 14px;
+    }
+
+    .chart {
+      position: relative;
+      height: 230px;
+      display: flex;
+      align-items: end;
+      gap: 10px;
+    }
+
+    .chart::before,
+    .chart::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 1px dashed rgba(154, 163, 199, 0.18);
+    }
+
+    .chart::before {
+      top: 30%;
+    }
+
+    .chart::after {
+      top: 64%;
+    }
+
+    .bar-group {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      display: flex;
+      align-items: end;
+      justify-content: center;
+    }
+
+    .bar {
+      width: min(42px, 100%);
+      border-radius: 14px 14px 6px 6px;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.95), rgba(124, 108, 255, 0.82));
+      box-shadow: 0 12px 24px rgba(56, 189, 248, 0.18);
+      transition: height 800ms cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .bar-group span {
+      position: absolute;
+      bottom: -28px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .flow-panel {
+      padding: 26px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .flow-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .step-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .step-btn {
+      cursor: pointer;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      transition: all 160ms ease;
+    }
+
+    .step-btn.active {
+      background: rgba(45, 212, 191, 0.12);
+      border-color: rgba(45, 212, 191, 0.45);
+      color: #c7fff5;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .node {
+      fill: rgba(255, 255, 255, 0.04);
+      stroke: rgba(143, 158, 255, 0.24);
+      stroke-width: 1.5;
+    }
+
+    .node.active {
+      fill: rgba(124, 108, 255, 0.14);
+      stroke: rgba(124, 108, 255, 0.85);
+      filter: drop-shadow(0 0 18px rgba(124, 108, 255, 0.28));
+    }
+
+    .node.success {
+      fill: rgba(45, 212, 191, 0.14);
+      stroke: rgba(45, 212, 191, 0.75);
+      filter: drop-shadow(0 0 18px rgba(45, 212, 191, 0.22));
+    }
+
+    .flow-label {
+      fill: #eef2ff;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .flow-sub {
+      fill: #9aa3c7;
+      font-size: 11px;
+    }
+
+    .path {
+      fill: none;
+      stroke: rgba(154, 163, 199, 0.28);
+      stroke-width: 4;
+      stroke-linecap: round;
+    }
+
+    .path.active {
+      stroke: url(#flow-gradient);
+      stroke-dasharray: 10 12;
+      animation: move 1.2s linear infinite;
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .legend i {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      margin-right: 8px;
+      vertical-align: -1px;
+    }
+
+    .safe-note {
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(45, 212, 191, 0.25);
+      background: rgba(45, 212, 191, 0.08);
+      color: #d7fff7;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    @keyframes move {
+      from {
+        stroke-dashoffset: 0;
+      }
+      to {
+        stroke-dashoffset: -44;
+      }
+    }
+
+    @keyframes pulseCard {
+      0%, 100% {
+        box-shadow: 0 20px 38px rgba(0, 0, 0, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 0 1px rgba(124, 108, 255, 0.18), 0 0 34px rgba(124, 108, 255, 0.24);
+      }
+    }
+
+    @media (max-width: 960px) {
+      .grid-two,
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+
+      body {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <canvas id="hero-canvas"></canvas>
+      <div class="hero-copy">
+        <div class="eyebrow">Local only visual playground</div>
+        <h1>四种炫酷方向，一页全试。</h1>
+        <p>这是一个纯本地、零依赖、单文件的视觉实验页。不会上传、不改系统设置、不碰你的其他目录，最多就是在这个文件夹里多一个可以双击打开的页面。</p>
+        <div class="stat-row">
+          <div class="pill">粒子动效 Hero</div>
+          <div class="pill">微交互控制面板</div>
+          <div class="pill">数据驾驶舱</div>
+          <div class="pill">动态流程图</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="safe-note">
+      安全边界说明：这个页面只有本地 HTML / CSS / JS，没有安装步骤，没有全局依赖，没有后台服务，也不会往除了你电脑以外的任何地方发东西。
+    </div>
+
+    <section class="grid-two">
+      <article class="panel">
+        <div class="section-head">
+          <div class="eyebrow">Micro interaction</div>
+          <h2>可手搓的高级感面板</h2>
+          <p class="subcopy">拖动参数、切换状态、看卡片实时变化。这个方向最容易快速做出“产品很精致”的感觉。</p>
+        </div>
+
+        <div class="control-grid">
+          <div class="control">
+            <label for="tiltRange"><span>倾斜强度</span><strong id="tiltValue">14</strong></label>
+            <input id="tiltRange" type="range" min="0" max="24" value="14" />
+          </div>
+          <div class="control">
+            <label for="energyRange"><span>能量密度</span><strong id="energyValue">72</strong></label>
+            <input id="energyRange" type="range" min="20" max="100" value="72" />
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <button class="toggle-btn active" data-mode="pulse">Pulse</button>
+          <button class="toggle-btn" data-mode="drift">Drift</button>
+          <button class="toggle-btn" data-mode="glow">Glow</button>
+        </div>
+
+        <div class="preview-card glow" id="previewCard">
+          <div class="preview-top">
+            <div class="chip">Interactive surface</div>
+            <div class="chip" id="modeChip">Glow mode</div>
+          </div>
+          <div>
+            <div class="preview-metric" id="previewMetric">72%</div>
+            <p class="subcopy">状态变化会直接反馈到视觉重心、动效节奏和层次感上。</p>
+          </div>
+          <div class="mini-bars">
+            <div class="mini-bar"><span id="barOne" style="transform: scaleX(0.72);"></span></div>
+            <div class="mini-bar"><span id="barTwo" style="transform: scaleX(0.58);"></span></div>
+            <div class="mini-bar"><span id="barThree" style="transform: scaleX(0.86);"></span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="dashboard">
+        <div class="section-head">
+          <div class="eyebrow">Data cockpit</div>
+          <h2>有数字在跳，页面就活了</h2>
+          <p class="subcopy">这类适合后台、运营页、Demo Day。核心不是堆图，而是让数字、趋势和层次一起动起来。</p>
+        </div>
+
+        <div class="metrics">
+          <div class="metric-card">
+            <div class="label">活跃会话</div>
+            <div class="value" data-counter="12840">0</div>
+            <div class="delta">+18.4% this hour</div>
+          </div>
+          <div class="metric-card">
+            <div class="label">渲染速度</div>
+            <div class="value" data-counter="94">0</div>
+            <div class="delta">ms, local preview</div>
+          </div>
+          <div class="metric-card">
+            <div class="label">完成率</div>
+            <div class="value" data-counter="76">0</div>
+            <div class="delta">steady climb</div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="section-head">
+            <h2 style="font-size: 20px;">本地趋势预览</h2>
+            <p class="subcopy">用纯 CSS + JS 也能做出有节奏的增长感。</p>
+          </div>
+          <div class="chart" id="chart">
+            <div class="bar-group"><div class="bar" data-height="38"></div><span>Mon</span></div>
+            <div class="bar-group"><div class="bar" data-height="56"></div><span>Tue</span></div>
+            <div class="bar-group"><div class="bar" data-height="49"></div><span>Wed</span></div>
+            <div class="bar-group"><div class="bar" data-height="74"></div><span>Thu</span></div>
+            <div class="bar-group"><div class="bar" data-height="66"></div><span>Fri</span></div>
+            <div class="bar-group"><div class="bar" data-height="88"></div><span>Sat</span></div>
+            <div class="bar-group"><div class="bar" data-height="95"></div><span>Sun</span></div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="flow-panel">
+      <div class="flow-top">
+        <div class="section-head">
+          <div class="eyebrow">Animated architecture</div>
+          <h2>动态流程 / 架构图</h2>
+          <p class="subcopy">这个很适合讲清楚“数据怎么流、请求怎么走、处理到哪一步”。</p>
+        </div>
+        <div class="step-row">
+          <button class="step-btn active" data-step="0">入口</button>
+          <button class="step-btn" data-step="1">计算</button>
+          <button class="step-btn" data-step="2">聚合</button>
+          <button class="step-btn" data-step="3">输出</button>
+        </div>
+      </div>
+
+      <svg viewBox="0 0 960 320" aria-label="animated flow diagram">
+        <defs>
+          <linearGradient id="flow-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#2dd4bf"></stop>
+            <stop offset="50%" stop-color="#38bdf8"></stop>
+            <stop offset="100%" stop-color="#7c6cff"></stop>
+          </linearGradient>
+        </defs>
+
+        <path id="path0" class="path active" d="M180 160 L280 160"></path>
+        <path id="path1" class="path" d="M420 160 L520 160"></path>
+        <path id="path2" class="path" d="M660 160 L760 160"></path>
+
+        <rect id="node0" class="node active" x="40" y="112" rx="26" ry="26" width="140" height="96"></rect>
+        <text class="flow-label" x="110" y="152" text-anchor="middle">Trigger</text>
+        <text class="flow-sub" x="110" y="176" text-anchor="middle">local event</text>
+
+        <rect id="node1" class="node" x="280" y="112" rx="26" ry="26" width="140" height="96"></rect>
+        <text class="flow-label" x="350" y="152" text-anchor="middle">Compute</text>
+        <text class="flow-sub" x="350" y="176" text-anchor="middle">state update</text>
+
+        <rect id="node2" class="node" x="520" y="112" rx="26" ry="26" width="140" height="96"></rect>
+        <text class="flow-label" x="590" y="152" text-anchor="middle">Compose</text>
+        <text class="flow-sub" x="590" y="176" text-anchor="middle">data merge</text>
+
+        <rect id="node3" class="node success" x="760" y="112" rx="26" ry="26" width="160" height="96"></rect>
+        <text class="flow-label" x="840" y="152" text-anchor="middle">Render</text>
+        <text class="flow-sub" x="840" y="176" text-anchor="middle">visual output</text>
+      </svg>
+
+      <div class="legend">
+        <span><i style="background:#7c6cff;"></i>当前高亮节点</span>
+        <span><i style="background:#2dd4bf;"></i>已完成输出</span>
+        <span><i style="background:#38bdf8;"></i>流动中的路径</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("hero-canvas");
+    const ctx = canvas.getContext("2d");
+    const hero = document.querySelector(".hero");
+    const pointer = { x: 0, y: 0 };
+    let particles = [];
+
+    function resizeCanvas() {
+      const rect = hero.getBoundingClientRect();
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+      canvas.style.width = rect.width + "px";
+      canvas.style.height = rect.height + "px";
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+      createParticles(rect.width, rect.height);
+    }
+
+    function createParticles(width, height) {
+      particles = Array.from({ length: 80 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        size: Math.random() * 2.2 + 0.8
+      }));
+    }
+
+    function draw() {
+      const rect = hero.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      for (const p of particles) {
+        const dx = pointer.x - p.x;
+        const dy = pointer.y - p.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const force = Math.max(0, 120 - dist) / 120;
+
+        p.vx += (dx / dist) * force * 0.015;
+        p.vy += (dy / dist) * force * 0.015;
+        p.vx *= 0.985;
+        p.vy *= 0.985;
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > rect.width) p.vx *= -1;
+        if (p.y < 0 || p.y > rect.height) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.fillStyle = "rgba(124,108,255,0.9)";
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const a = particles[i];
+          const b = particles[j];
+          const distance = Math.hypot(a.x - b.x, a.y - b.y);
+          if (distance < 120) {
+            ctx.strokeStyle = "rgba(93, 173, 255," + (0.12 - distance / 1200) + ")";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    hero.addEventListener("pointermove", (event) => {
+      const rect = hero.getBoundingClientRect();
+      pointer.x = event.clientX - rect.left;
+      pointer.y = event.clientY - rect.top;
+    });
+
+    hero.addEventListener("pointerleave", () => {
+      const rect = hero.getBoundingClientRect();
+      pointer.x = rect.width * 0.5;
+      pointer.y = rect.height * 0.5;
+    });
+
+    const tiltRange = document.getElementById("tiltRange");
+    const energyRange = document.getElementById("energyRange");
+    const tiltValue = document.getElementById("tiltValue");
+    const energyValue = document.getElementById("energyValue");
+    const previewCard = document.getElementById("previewCard");
+    const previewMetric = document.getElementById("previewMetric");
+    const modeChip = document.getElementById("modeChip");
+    const barOne = document.getElementById("barOne");
+    const barTwo = document.getElementById("barTwo");
+    const barThree = document.getElementById("barThree");
+    const toggleButtons = Array.from(document.querySelectorAll(".toggle-btn"));
+    let currentMode = "pulse";
+
+    function updatePreview() {
+      const tilt = Number(tiltRange.value);
+      const energy = Number(energyRange.value);
+      tiltValue.textContent = tilt;
+      energyValue.textContent = energy;
+      previewMetric.textContent = energy + "%";
+      const driftY = currentMode === "drift" ? -8 : 0;
+      const scale = currentMode === "glow" ? 1.02 : 1;
+      previewCard.style.transform =
+        "perspective(900px) translateY(" + driftY + "px) rotateX(" + (tilt * 0.35) + "deg) rotateY(" + (tilt * -0.45) + "deg) scale(" + scale + ")";
+      previewCard.style.borderColor = "rgba(" + (80 + energy) + ",108,255,0.35)";
+      barOne.style.transform = "scaleX(" + (energy / 100) + ")";
+      barTwo.style.transform = "scaleX(" + Math.max(0.18, (energy - 14) / 100) + ")";
+      barThree.style.transform = "scaleX(" + Math.min(1, (energy + 8) / 100) + ")";
+    }
+
+    tiltRange.addEventListener("input", updatePreview);
+    energyRange.addEventListener("input", updatePreview);
+
+    toggleButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        toggleButtons.forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        currentMode = button.dataset.mode;
+        previewCard.classList.toggle("glow", currentMode === "glow");
+        previewCard.classList.toggle("pulse", currentMode === "pulse");
+        modeChip.textContent = currentMode.charAt(0).toUpperCase() + currentMode.slice(1) + " mode";
+        updatePreview();
+      });
+    });
+
+    function animateCounter(element, target) {
+      const duration = 1400;
+      const start = performance.now();
+
+      function tick(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        element.textContent = Math.round(target * eased).toLocaleString();
+        if (progress < 1) {
+          requestAnimationFrame(tick);
+        }
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    document.querySelectorAll("[data-counter]").forEach((element) => {
+      animateCounter(element, Number(element.dataset.counter));
+    });
+
+    document.querySelectorAll(".bar").forEach((bar, index) => {
+      setTimeout(() => {
+        bar.style.height = bar.dataset.height + "%";
+      }, 160 + index * 90);
+    });
+
+    const stepButtons = Array.from(document.querySelectorAll(".step-btn"));
+    const nodes = Array.from({ length: 4 }, (_, i) => document.getElementById("node" + i));
+    const paths = Array.from({ length: 3 }, (_, i) => document.getElementById("path" + i));
+
+    function setStep(step) {
+      stepButtons.forEach((button, index) => {
+        button.classList.toggle("active", index === step);
+      });
+      nodes.forEach((node, index) => {
+        node.classList.remove("active", "success");
+        if (index < step) node.classList.add("success");
+        if (index === step) node.classList.add("active");
+        if (step === 3 && index === 3) node.classList.add("success");
+      });
+      paths.forEach((path, index) => {
+        path.classList.toggle("active", index < step);
+      });
+    }
+
+    stepButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        setStep(Number(button.dataset.step));
+      });
+    });
+
+    let autoStep = 0;
+    setInterval(() => {
+      autoStep = (autoStep + 1) % 4;
+      setStep(autoStep);
+    }, 2200);
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    pointer.x = hero.clientWidth * 0.5;
+    pointer.y = hero.clientHeight * 0.5;
+    updatePreview();
+    draw();
+  </script>
+</body>
+</html>

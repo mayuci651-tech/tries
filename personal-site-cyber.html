@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyberpunk Dev Portfolio</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0d0d0d;
+      --surface: #161616;
+      --surface-2: #1f1f1f;
+      --border: rgba(0, 255, 136, 0.12);
+      --text: #e8e8e8;
+      --muted: #6b6b6b;
+      --neon: #00ff88;
+      --neon-dim: rgba(0, 255, 136, 0.08);
+      --cyber: #00d4ff;
+      --pink: #ff2eaa;
+      --amber: #ffb800;
+    }
+
+    body {
+      font-family: "JetBrains Mono", "SF Mono", "Fira Code", monospace;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .scanline {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, var(--neon), transparent);
+      opacity: 0.6;
+      z-index: 999;
+      animation: scan 4s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes scan {
+      0% { top: -4px; }
+      100% { top: 100vh; }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 40px 32px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      margin-bottom: 80px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-glitch {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--neon);
+      text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+      position: relative;
+    }
+
+    .header-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--neon);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .header-status::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--neon);
+      box-shadow: 0 0 8px var(--neon);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .hero {
+      margin-bottom: 100px;
+    }
+
+    .hero-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--neon);
+      margin-bottom: 16px;
+      opacity: 0.7;
+    }
+
+    .hero h1 {
+      font-size: clamp(40px, 7vw, 72px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+      font-family: Inter, "SF Pro Display", system-ui, sans-serif;
+    }
+
+    .hero h1 .highlight {
+      color: var(--neon);
+      text-shadow: 0 0 20px rgba(0, 255, 136, 0.4);
+    }
+
+    .hero-desc {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 560px;
+      margin-bottom: 36px;
+    }
+
+    .terminal-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 24px;
+      max-width: 500px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .terminal-block::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--neon), transparent);
+    }
+
+    .terminal-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    .terminal-line:last-child { margin-bottom: 0; }
+    .terminal-line .prompt { color: var(--neon); }
+    .terminal-line .cmd { color: var(--text); }
+    .terminal-line .flag { color: var(--cyber); }
+    .terminal-line .output { color: var(--amber); }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background: var(--neon);
+      animation: blink 1s step-end infinite;
+      vertical-align: middle;
+      margin-left: 2px;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--neon);
+      margin-bottom: 32px;
+      opacity: 0.7;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .projects {
+      margin-bottom: 100px;
+    }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .project-card {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 28px;
+      transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--neon), var(--cyber));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .project-card:hover {
+      border-color: var(--border);
+      box-shadow: 0 0 40px rgba(0, 255, 136, 0.06);
+      transform: translateY(-3px);
+    }
+
+    .project-card:hover::after { opacity: 1; }
+
+    .project-card .index {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .project-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      font-family: Inter, "SF Pro Display", system-ui, sans-serif;
+    }
+
+    .project-card p {
+      font-size: 12px;
+      line-height: 1.7;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .tech-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tech-pill {
+      font-size: 10px;
+      padding: 4px 8px;
+      border: 1px solid rgba(0, 255, 136, 0.15);
+      border-radius: 4px;
+      color: var(--neon);
+      background: var(--neon-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tech-pill.alt {
+      border-color: rgba(0, 212, 255, 0.15);
+      color: var(--cyber);
+      background: rgba(0, 212, 255, 0.06);
+    }
+
+    .stats-section {
+      margin-bottom: 100px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .stat-block {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 10px;
+      padding: 24px;
+      text-align: center;
+      position: relative;
+    }
+
+    .stat-block::before {
+      content: '';
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--neon);
+      opacity: 0.5;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 800;
+      font-family: Inter, system-ui, sans-serif;
+      color: var(--neon);
+      text-shadow: 0 0 12px rgba(0, 255, 136, 0.3);
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+    }
+
+    .contact-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 48px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .contact-block::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(0, 255, 136, 0.04), transparent 70%);
+    }
+
+    .contact-block h2 {
+      font-size: 28px;
+      font-weight: 700;
+      font-family: Inter, system-ui, sans-serif;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .contact-block p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 28px;
+      position: relative;
+    }
+
+    .neon-btn {
+      display: inline-block;
+      padding: 14px 36px;
+      border: 1px solid var(--neon);
+      border-radius: 6px;
+      color: var(--neon);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      transition: background 0.2s, box-shadow 0.2s, color 0.2s;
+      position: relative;
+    }
+
+    .neon-btn:hover {
+      background: var(--neon);
+      color: var(--bg);
+      box-shadow: 0 0 30px rgba(0, 255, 136, 0.4);
+    }
+
+    footer {
+      margin-top: 80px;
+      padding: 32px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 768px) {
+      .project-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg"></div>
+  <div class="scanline"></div>
+
+  <div class="container">
+    <header>
+      <div class="logo-glitch">// DEV_PORT</div>
+      <div class="header-status">System Online</div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-label">// INIT_PROFILE</div>
+      <h1>Building<br>the <span class="highlight">Future</span><br>in Code</h1>
+      <p class="hero-desc">全栈工程师 / 创意开发者。用代码构建交互体验，用设计解决真实问题。专注前端工程、WebGL 可视化和全链路产品开发。</p>
+      <div class="terminal-block">
+        <div class="terminal-line">
+          <span class="prompt">$</span>
+          <span class="cmd">whoami</span>
+        </div>
+        <div class="terminal-line">
+          <span class="output">→ creative_developer</span>
+        </div>
+        <div class="terminal-line">
+          <span class="prompt">$</span>
+          <span class="cmd">cat</span>
+          <span class="flag">skills.json</span>
+        </div>
+        <div class="terminal-line">
+          <span class="output">→ ["React", "TS", "Go", "WebGL", "System Design"]</span>
+        </div>
+        <div class="terminal-line">
+          <span class="prompt">$</span>
+          <span class="cursor-blink"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="projects">
+      <div class="section-label">// SELECTED_PROJECTS</div>
+      <div class="project-grid">
+        <div class="project-card">
+          <div class="index">01</div>
+          <h3>Neural Canvas</h3>
+          <p>AI 驱动的实时画布工具，集成了图像生成和向量编辑能力，支持多人协作。</p>
+          <div class="tech-row">
+            <span class="tech-pill">WebGL</span>
+            <span class="tech-pill alt">WebSocket</span>
+            <span class="tech-pill">WASM</span>
+          </div>
+        </div>
+        <div class="project-card">
+          <div class="index">02</div>
+          <h3>Flow Engine</h3>
+          <p>低代码工作流引擎，拖拽式节点编排，支持条件分支、并行执行和错误重试。</p>
+          <div class="tech-row">
+            <span class="tech-pill">React</span>
+            <span class="tech-pill alt">Go</span>
+            <span class="tech-pill">gRPC</span>
+          </div>
+        </div>
+        <div class="project-card">
+          <div class="index">03</div>
+          <h3>Geo Pulse</h3>
+          <p>地理空间数据可视化平台，百万级点云渲染，WebGPU 加速计算。</p>
+          <div class="tech-row">
+            <span class="tech-pill">Three.js</span>
+            <span class="tech-pill alt">WebGPU</span>
+            <span class="tech-pill">Deck.gl</span>
+          </div>
+        </div>
+        <div class="project-card">
+          <div class="index">04</div>
+          <h3>Metric Storm</h3>
+          <p>实时监控仪表盘，支持自定义指标、告警规则和多维度下钻分析。</p>
+          <div class="tech-row">
+            <span class="tech-pill">D3.js</span>
+            <span class="tech-pill alt">ClickHouse</span>
+            <span class="tech-pill">SSE</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-section">
+      <div class="section-label">// RUNTIME_STATS</div>
+      <div class="stats-grid">
+        <div class="stat-block">
+          <div class="stat-value" data-target="42">0</div>
+          <div class="stat-label">Projects</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-value" data-target="1200">0</div>
+          <div class="stat-label">Commits</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-value" data-target="8">0</div>
+          <div class="stat-label">Tech Stack</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-value" data-target="99">0</div>
+          <div class="stat-label">Uptime %</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="contact-block">
+      <h2>Open for Collaboration</h2>
+      <p>有项目想聊？随时连线。</p>
+      <a class="neon-btn" href="#">Initiate Contact</a>
+    </div>
+
+    <footer>
+      // LOCAL_INSTANCE — no network requests — safe to explore
+    </footer>
+  </div>
+
+  <script>
+    const statElements = document.querySelectorAll('[data-target]');
+    const statObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          const target = parseInt(el.dataset.target, 10);
+          animateCount(el, target);
+          statObserver.unobserve(el);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    statElements.forEach((el) => statObserver.observe(el));
+
+    function animateCount(el, target) {
+      const duration = 1400;
+      const start = performance.now();
+      function tick(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 4);
+        el.textContent = Math.round(target * eased);
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    document.querySelectorAll('.project-card').forEach((card) => {
+      card.addEventListener('mouseenter', () => {
+        card.style.borderColor = 'var(--border)';
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.borderColor = 'rgba(255,255,255,0.04)';
+      });
+    });
+  </script>
+</body>
+</html>

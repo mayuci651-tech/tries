@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>像素天气地图 - Pixel Weather Map</title>
+<link rel="stylesheet" href="pixel-weather-map.css">
+</head>
+<body>
+
+<h1>⚔ 像素天气地图 ⚔</h1>
+<p class="subtitle">PIXEL WEATHER MAP - Stardew Style</p>
+
+<div class="main-layout">
+  <div class="left-column">
+    <div class="game-frame">
+      <div class="inner-frame">
+        <canvas id="mapCanvas" width="800" height="600"></canvas>
+        <div class="loading" id="loading">加载地图数据中...</div>
+      </div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="time-display" id="timeDisplay"></div>
+  </div>
+
+  <div class="right-column">
+    <div class="info-panel" id="infoPanel">
+      <div class="panel-header">
+        <div class="city-icon-display" id="cityIconDisplay"></div>
+        <div>
+          <div class="city-name" id="cityName">☀ 点击城市查看天气详情</div>
+          <div class="weather-summary" id="weatherSummary">点击地图上的像素点查看各地实时天气</div>
+        </div>
+      </div>
+      <div class="detail-grid" id="detailGrid"></div>
+    </div>
+
+    <div class="suggestions-panel" id="suggestionsPanel">
+      <div id="suggestions"></div>
+    </div>
+  </div>
+</div>
+
+<script src="pixel-weather-map.js"></script>
+</body>
+</html>
